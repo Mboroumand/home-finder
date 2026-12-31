@@ -16,7 +16,7 @@ function Nav() {
     { href: "/rooms", icon: "🏠", label: "Rooms" },
     { href: "/items/new", icon: "➕", label: "Add" },
     { href: "/unsorted", icon: "📥", label: "Unsorted", badge: unsorted },
-    { href: "/settings", icon: "⚙️", label: "Settings" },
+    { href: "/more", icon: "☰", label: "More" },
   ];
   return (
     <>
@@ -25,7 +25,7 @@ function Nav() {
           Offline: showing the last saved list
         </p>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-zinc-800 dark:bg-zinc-900">
+      <nav className="print:hidden fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-zinc-800 dark:bg-zinc-900">
         <ul className="mx-auto flex max-w-xl">
           {tabs.map((t) => (
             <li key={t.href} className="flex-1">
@@ -56,7 +56,7 @@ function Nav() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <DataProvider onboarding={Onboarding}>
-      <main className="mx-auto max-w-xl px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-32">{children}</main>
+      <main className="mx-auto max-w-xl px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-32 print:max-w-none print:p-0">{children}</main>
       <Nav />
     </DataProvider>
   );

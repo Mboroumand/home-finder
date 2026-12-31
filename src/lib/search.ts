@@ -2,11 +2,11 @@
 
 export type SearchDoc<T> = { value: T; fields: { text: string; weight: number }[] };
 
-const words = (s: string) =>
+export const words = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** Edit distance where swapping two neighbouring letters counts as one mistake. */
-function distance(a: string, b: string): number {
+export function distance(a: string, b: string): number {
   let prev2: number[] = [];
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {

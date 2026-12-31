@@ -4,11 +4,10 @@ Type an item name on your phone and see exactly where it is: `Garage > Shelf B >
 
 Built with Next.js, TypeScript, Tailwind and Supabase. Installs on a phone like an app.
 
-**Working now (phase 1):** login and family invites, rooms / storage spots / containers, items with
-photos, receipts and manuals, typo-tolerant search with filters and voice, move history, an Unsorted
-inbox, sample data, a floor plan you can arrange, and a wall view of shelves, cabinets and numbered bins.
-**Coming next:** QR labels, bulk add, CSV, loans, alerts,
-declutter, shopping list and insurance report (phase 3).
+**Features:** login and family invites, rooms / storage spots / containers, items with photos, receipts
+and manuals, typo-tolerant search with filters and voice, move history, floor plan and wall views, QR
+labels, bulk add, CSV import and export, check-outs, alerts, declutter list, shopping list, insurance
+report, and sample data you can delete in one tap.
 
 ## Put it online (about 20 minutes, free plans)
 
@@ -53,6 +52,16 @@ owner. Everyone after that needs an invite link from **Settings > Invite family*
 - **Wall view** (from the map, a room or an item): shelves, cabinets, pegboard and floor areas on the back,
   left, right and front walls, with numbered bins. In **Arrange** mode you can also send a spot to another wall.
 - On an item page, **Show on map** and **Show on wall** light up where it is.
+
+## Everyday extras (the More tab)
+
+- **QR labels:** print them from your live address, because the code holds that address. Scanning opens
+  the phone's browser, so sign in there once (on iPhone, Safari keeps its own sign-in, separate from the installed app).
+- **Bulk add:** choose one place, paste one item per line.
+- **CSV:** export for a backup or to edit in a spreadsheet. Importing adds items; it does not update existing ones.
+- **Shopping list:** set “Low-stock at” on an item and it appears once the quantity reaches that number.
+- **Insurance report:** add prices to items, then **Print or save as PDF**. If nothing happens in the installed
+  iPhone app, open the address in Safari and print from there.
 
 ## Run it on your computer (optional)
 

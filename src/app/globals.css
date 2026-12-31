@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Dark colours are for screens only, so printed pages are always black on white. */
+@custom-variant dark {
+  @media screen and (prefers-color-scheme: dark) {
+    @slot;
+  }
+}
+
 :root {
   color-scheme: light dark;
 }
@@ -35,4 +42,18 @@
 }
 @utility label {
   @apply mb-1 block text-sm font-medium text-zinc-600 dark:text-zinc-400;
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: white;
+    color: black;
+  }
 }

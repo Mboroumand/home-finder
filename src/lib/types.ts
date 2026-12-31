@@ -10,6 +10,7 @@ export type Location = {
   sort_order: number;
   spot_type: (typeof SPOT_TYPES)[number] | null;
   bin_number: number | null;
+  qr_code: string;
   is_sample: boolean;
   // Position on the floor plan, in grid squares.
   map_x: number | null;
@@ -45,6 +46,7 @@ export type Item = {
   price: number | null;
   warranty_date: string | null;
   expiry_date: string | null;
+  disposition: Disposition | null;
   is_sample: boolean;
   created_at: string;
   moved_at: string;
@@ -54,3 +56,8 @@ export type Household = { id: string; name: string };
 export type Member = { user_id: string; display_name: string; role: "owner" | "member" };
 export type Attachment = { id: string; kind: "receipt" | "manual"; file_path: string; file_name: string };
 export type Move = { id: string; from_path: string | null; to_path: string; moved_by: string | null; moved_at: string };
+
+export const DISPOSITIONS = ["keep", "donate", "sell", "trash"] as const;
+export type Disposition = (typeof DISPOSITIONS)[number];
+export type Loan = { id: string; item_id: string; borrower: string; out_at: string; due_date: string | null };
+export type ShoppingItem = { id: string; item_id: string | null; name: string; done: boolean; created_at: string };

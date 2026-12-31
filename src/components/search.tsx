@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { useData } from "@/lib/data";
 import { prepare, search } from "@/lib/search";
 import type { Item } from "@/lib/types";
-import { ItemList } from "./ui";
+import { BulkItems } from "./bulk-items";
 
 type Recognition = {
   lang: string;
@@ -133,7 +133,7 @@ export function Search({ children }: { children: React.ReactNode }) {
       </div>
       {active ? (
         <section aria-live="polite" className="mt-2">
-          <ItemList items={results} empty="Nothing found. Try another word, or clear the filters." />
+          <BulkItems items={results} empty="Nothing found. Try another word, or clear the filters." />
           <button className="btn-plain mt-3 w-full" onClick={() => setF(EMPTY)}>Clear search</button>
         </section>
       ) : (

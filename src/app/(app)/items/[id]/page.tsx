@@ -6,10 +6,11 @@ import { useCallback, useEffect, useState } from "react";
 import { HomeMap } from "@/components/home-map";
 import { LocationSelect } from "@/components/location-select";
 import { Modal, PageTitle } from "@/components/ui";
+import { isoDay } from "@/lib/alerts";
 import { useData } from "@/lib/data";
 import { newId, removeFiles, useFileUrls } from "@/lib/files";
 import { BUCKET, supabase } from "@/lib/supabase";
-import type { Attachment, Item, Move } from "@/lib/types";
+import { DISPOSITIONS, type Attachment, type Item, type Move } from "@/lib/types";
 
 const date = (d: string) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString();
 
@@ -21,9 +22,10 @@ export default function ItemPage() {
 }
 
 function Detail({ item }: { item: Item }) {
-  const { tree, members, household, refresh } = useData();
+  const { tree, members, household, loans, refresh } = useData();
+  const loan = loans.find((l) => l.item_id === item.id);
   const router = useRouter();
-  const [modal, setModal] = useState<"move" | "delete" | null>(null);
+  const [modal, setModal] = useState<"move" | "delete" | "loan" | null>(null);
   const [moveTo, setMoveTo] = useState(item.location_id ?? "unsorted");
   const [moves, setMoves] = useState<Move[]>([]);
   const [files, setFiles] = useState<Attachment[]>([]);
@@ -98,6 +100,27 @@ function Detail({ item }: { item: Item }) {
       await loadExtra();
     });
 
+  const update = (result: PromiseLike<{ error: { message: string } | null }>) =>
+    run(async () => {
+      const { error } = await result;
+      if (error) throw error;
+      await refresh();
+      setModal(null);
+    });
+
+  function checkOut(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    update(
+      supabase().from("loans").insert({
+        household_id: household.id,
+        item_id: item.id,
+        borrower: String(data.get("borrower")).trim(),
+        due_date: String(data.get("due_date")) || null,
+      }),
+    );
+  }
+
   const details = [
     ["Category", item.category],
     ["Quantity", String(item.quantity)],
@@ -154,10 +177,42 @@ function Detail({ item }: { item: Item }) {
         <img src={urls[item.photo_path]} alt={item.name} className="mb-4 max-h-96 w-full rounded-2xl object-contain" />
       )}
 
+      {loan && (
+        <div className="mb-4 rounded-2xl bg-amber-100 p-4 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p className="font-bold">Checked out to {loan.borrower}</p>
+          <p className="mb-2 text-sm">
+            Since {date(loan.out_at)}
+            {loan.due_date && ` · due ${date(loan.due_date)}`}
+            {loan.due_date && loan.due_date < isoDay() && " · overdue"}
+          </p>
+          <button
+            className="btn-primary w-full"
+            disabled={busy}
+            onClick={() => update(supabase().from("loans").update({ returned_at: new Date().toISOString() }).eq("id", loan.id))}
+          >
+            It is back
+          </button>
+        </div>
+      )}
+
       <div className="mb-4 flex gap-2">
         <button className="btn-primary flex-1" onClick={() => { setMoveTo(item.location_id ?? "unsorted"); setModal("move"); }}>Move</button>
         <Link href={`/items/${item.id}/edit`} className="btn-plain flex-1">Edit</Link>
         <button className="btn-danger" onClick={() => setModal("delete")}>Delete</button>
+      </div>
+      <div className="mb-4 flex gap-2">
+        {!loan && <button className="btn-plain flex-1" onClick={() => setModal("loan")}>Check out</button>}
+        <select
+          aria-label="Declutter"
+          className="field flex-1"
+          disabled={busy}
+          key={item.disposition ?? "none"}
+          defaultValue={item.disposition ?? ""}
+          onChange={(e) => update(supabase().from("items").update({ disposition: e.target.value || null }).eq("id", item.id))}
+        >
+          <option value="">Declutter: not set</option>
+          {DISPOSITIONS.map((d) => <option key={d} value={d}>Declutter: {d}</option>)}
+        </select>
       </div>
       <p role="alert" className="mb-2 text-red-600 empty:hidden">{error}</p>
 
@@ -219,6 +274,23 @@ function Detail({ item }: { item: Item }) {
             <LocationSelect aria-label="New place" value={moveTo} onChange={(e) => setMoveTo(e.target.value)} />
             <button className="btn-primary" disabled={busy || moveTo === (item.location_id ?? "unsorted")} onClick={move}>Move here</button>
           </div>
+        </Modal>
+      )}
+      {modal === "loan" && (
+        <Modal title={`Check out ${item.name}`} onClose={() => setModal(null)}>
+          <form onSubmit={checkOut} className="flex flex-col gap-3">
+            <label>
+              <span className="label">Who has it?</span>
+              <input className="field" name="borrower" list="people" required autoFocus autoComplete="off" />
+            </label>
+            <datalist id="people">{members.map((m) => <option key={m.user_id} value={m.display_name} />)}</datalist>
+            <label>
+              <span className="label">Due back (optional)</span>
+              <input className="field" name="due_date" type="date" min={isoDay()} />
+            </label>
+            <p role="alert" className="text-red-600 empty:hidden">{error}</p>
+            <button className="btn-primary" disabled={busy}>Check out</button>
+          </form>
         </Modal>
       )}
       {modal === "delete" && (

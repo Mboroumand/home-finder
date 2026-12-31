@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
+import { BulkItems } from "@/components/bulk-items";
 import { DeleteLocationModal, LocationList, LocationModal, NOUN } from "@/components/locations";
 import { ItemList, PageTitle } from "@/components/ui";
 import { useData } from "@/lib/data";
@@ -12,6 +13,7 @@ export default function LocationPage() {
   const { tree } = useData();
   const router = useRouter();
   const [modal, setModal] = useState<"add" | "edit" | "delete" | null>(null);
+  const [selecting, setSelecting] = useState(false);
   const location = tree.byId.get(id);
 
   if (!location) return <p>That place no longer exists. <Link className="underline" href="/rooms">See all rooms</Link></p>;
@@ -51,6 +53,7 @@ export default function LocationPage() {
         <Link href={`/wall/${tree.chain(id)[0].id}${location.kind === "room" ? "" : `?loc=${id}`}`} className="btn-plain flex-1">
           Wall view
         </Link>
+        {location.kind !== "room" && <Link href={`/labels?loc=${id}`} className="btn-plain flex-1">QR label</Link>}
       </div>
 
       {childKind && (
@@ -61,9 +64,18 @@ export default function LocationPage() {
         </section>
       )}
 
-      <h2 className="mb-2 text-lg font-bold">Items ({tree.count(id)})</h2>
-      <ItemList items={direct} showPath={false} />
-      {groups.map((child) => (
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">Items ({tree.count(id)})</h2>
+        {tree.count(id) > 1 && (
+          <button className="btn-plain" onClick={() => setSelecting(!selecting)}>{selecting ? "Done" : "Select several"}</button>
+        )}
+      </div>
+      {selecting ? (
+        <BulkItems items={tree.subtree(id).flatMap((l) => tree.itemsAt(l))} startSelecting onDone={() => setSelecting(false)} />
+      ) : (
+        <ItemList items={direct} showPath={false} />
+      )}
+      {!selecting && groups.map((child) => (
         <section key={child} className="mt-3">
           <h3 className="mb-1 text-sm font-semibold text-zinc-500">
             {tree.chain(child).slice(tree.chain(id).length).map((l) => l.name).join(" > ")}

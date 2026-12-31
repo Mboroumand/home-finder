@@ -33,15 +33,28 @@ export function PageTitle({ children, sub }: { children: React.ReactNode; sub?: 
   );
 }
 
-export function ItemList({ items, showPath = true, empty }: { items: Item[]; showPath?: boolean; empty?: string }) {
-  const { tree } = useData();
+export function ItemList({
+  items,
+  showPath = true,
+  empty,
+  note,
+  selection,
+}: {
+  items: Item[];
+  showPath?: boolean;
+  empty?: string;
+  note?: (item: Item) => React.ReactNode;
+  selection?: { selected: Set<string>; toggle: (id: string) => void };
+}) {
+  const { tree, loans } = useData();
   const urls = useFileUrls(items.map((i) => i.thumb_path));
   if (!items.length) return empty ? <p className="py-3 text-zinc-500">{empty}</p> : null;
   return (
     <ul className="flex flex-col gap-2">
-      {items.map((item) => (
-        <li key={item.id}>
-          <Link href={`/items/${item.id}`} className="card flex min-h-18 items-center gap-3 p-2 active:opacity-70">
+      {items.map((item) => {
+        const loan = loans.find((l) => l.item_id === item.id);
+        const body = (
+          <>
             {item.thumb_path && urls[item.thumb_path] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={urls[item.thumb_path]} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
@@ -58,10 +71,31 @@ export function ItemList({ items, showPath = true, empty }: { items: Item[]; sho
               {showPath && (
                 <span className="block text-sm break-words text-blue-700 dark:text-blue-400">{tree.path(item.location_id)}</span>
               )}
+              {/* Someone has it, so it is not where the path says. */}
+              {loan && <span className="block text-sm font-semibold text-amber-700 dark:text-amber-400">Checked out to {loan.borrower}</span>}
+              {note && <span className="block text-sm text-zinc-500">{note(item)}</span>}
             </span>
-          </Link>
-        </li>
-      ))}
+          </>
+        );
+        const row = "card flex min-h-18 w-full items-center gap-3 p-2 text-left active:opacity-70";
+        return (
+          <li key={item.id}>
+            {selection ? (
+              <label className={`${row} cursor-pointer has-checked:ring-2 has-checked:ring-blue-600`}>
+                <input
+                  type="checkbox"
+                  className="ml-1 size-6 shrink-0 accent-blue-600"
+                  checked={selection.selected.has(item.id)}
+                  onChange={() => selection.toggle(item.id)}
+                />
+                {body}
+              </label>
+            ) : (
+              <Link href={`/items/${item.id}`} className={row}>{body}</Link>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
