@@ -1,0 +1,42 @@
+export type Kind = "room" | "spot" | "container";
+export const SPOT_TYPES = ["shelf", "cabinet", "drawer", "pegboard", "floor", "other"] as const;
+
+export type Location = {
+  id: string;
+  household_id: string;
+  parent_id: string | null;
+  kind: Kind;
+  name: string;
+  sort_order: number;
+  spot_type: (typeof SPOT_TYPES)[number] | null;
+  bin_number: number | null;
+  is_sample: boolean;
+};
+
+export type Item = {
+  id: string;
+  household_id: string;
+  name: string;
+  location_id: string | null;
+  photo_path: string | null;
+  thumb_path: string | null;
+  category: string | null;
+  quantity: number;
+  min_quantity: number | null;
+  tags: string[];
+  other_names: string[];
+  notes: string | null;
+  owner: string | null;
+  purchase_date: string | null;
+  price: number | null;
+  warranty_date: string | null;
+  expiry_date: string | null;
+  is_sample: boolean;
+  created_at: string;
+  moved_at: string;
+};
+
+export type Household = { id: string; name: string };
+export type Member = { user_id: string; display_name: string; role: "owner" | "member" };
+export type Attachment = { id: string; kind: "receipt" | "manual"; file_path: string; file_name: string };
+export type Move = { id: string; from_path: string | null; to_path: string; moved_by: string | null; moved_at: string };
