@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { HomeMap } from "@/components/home-map";
 import { LocationSelect } from "@/components/location-select";
 import { Modal, PageTitle } from "@/components/ui";
 import { useData } from "@/lib/data";
@@ -128,6 +129,25 @@ function Detail({ item }: { item: Item }) {
             : "Unsorted"}
         </p>
       </div>
+
+      {item.location_id && (
+        <div className="mb-4">
+          {/* The room with the spot lit up. Tapping it opens the full floor plan. */}
+          <Link href={`/map?item=${item.id}`} aria-label="Show on map" className="mx-auto block max-w-64">
+            <div inert className="pointer-events-none">
+              <HomeMap only={tree.chain(item.location_id)[0]?.id} selected={tree.chain(item.location_id)[1]?.id ?? tree.chain(item.location_id)[0]?.id ?? null} />
+            </div>
+          </Link>
+          <div className="mt-2 flex gap-2">
+            <Link href={`/map?item=${item.id}`} className="btn-plain flex-1">Show on map</Link>
+            {tree.chain(item.location_id).length > 1 && (
+              <Link href={`/wall/${tree.chain(item.location_id)[0].id}?loc=${item.location_id}`} className="btn-plain flex-1">
+                Show on wall
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
 
       {item.photo_path && urls[item.photo_path] && (
         // eslint-disable-next-line @next/next/no-img-element

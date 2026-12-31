@@ -11,7 +11,21 @@ export type Location = {
   spot_type: (typeof SPOT_TYPES)[number] | null;
   bin_number: number | null;
   is_sample: boolean;
+  // Position on the floor plan, in grid squares.
+  map_x: number | null;
+  map_y: number | null;
+  map_w: number | null;
+  map_h: number | null;
+  // Position in the wall view.
+  wall: Wall | null;
+  wall_x: number | null;
+  wall_y: number | null;
+  wall_w: number | null;
+  wall_h: number | null;
 };
+
+export const WALLS = ["back", "left", "right", "front"] as const;
+export type Wall = (typeof WALLS)[number];
 
 export type Item = {
   id: string;

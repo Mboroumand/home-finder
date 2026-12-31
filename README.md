@@ -6,8 +6,8 @@ Built with Next.js, TypeScript, Tailwind and Supabase. Installs on a phone like 
 
 **Working now (phase 1):** login and family invites, rooms / storage spots / containers, items with
 photos, receipts and manuals, typo-tolerant search with filters and voice, move history, an Unsorted
-inbox, sample data.
-**Coming next:** floor plan and garage view (phase 2); QR labels, bulk add, CSV, loans, alerts,
+inbox, sample data, a floor plan you can arrange, and a wall view of shelves, cabinets and numbered bins.
+**Coming next:** QR labels, bulk add, CSV, loans, alerts,
 declutter, shopping list and insurance report (phase 3).
 
 ## Put it online (about 20 minutes, free plans)
@@ -45,6 +45,14 @@ owner. Everyone after that needs an invite link from **Settings > Invite family*
 
 - **iPhone:** open the address in Safari, tap **Share**, then **Add to Home Screen**.
 - **Android:** open it in Chrome, tap **⋮**, then **Install app** (or **Add to Home screen**).
+
+## Using the maps
+
+- **Map** tab: your home as a floor plan. Tap a room or spot to see its contents. Tap **Arrange**, then tap
+  a block and drag it; drag the blue corner to resize.
+- **Wall view** (from the map, a room or an item): shelves, cabinets, pegboard and floor areas on the back,
+  left, right and front walls, with numbered bins. In **Arrange** mode you can also send a spot to another wall.
+- On an item page, **Show on map** and **Show on wall** light up where it is.
 
 ## Run it on your computer (optional)
 

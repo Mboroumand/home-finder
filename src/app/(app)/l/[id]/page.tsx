@@ -46,6 +46,13 @@ export default function LocationPage() {
         <button className="btn-danger" onClick={() => setModal("delete")}>Delete</button>
       </div>
 
+      <div className="mb-4 flex gap-2">
+        <Link href={`/map?loc=${id}`} className="btn-plain flex-1">Show on map</Link>
+        <Link href={`/wall/${tree.chain(id)[0].id}${location.kind === "room" ? "" : `?loc=${id}`}`} className="btn-plain flex-1">
+          Wall view
+        </Link>
+      </div>
+
       {childKind && (
         <section className="mb-5">
           <h2 className="mb-2 text-lg font-bold">{childKind === "spot" ? "Storage spots" : "Containers"}</h2>

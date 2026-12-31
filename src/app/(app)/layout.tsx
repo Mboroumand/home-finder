@@ -12,9 +12,10 @@ function Nav() {
   const unsorted = tree.itemsAt(null).length;
   const tabs = [
     { href: "/", icon: "🔍", label: "Find" },
+    { href: "/map", icon: "🗺️", label: "Map" },
     { href: "/rooms", icon: "🏠", label: "Rooms" },
     { href: "/items/new", icon: "➕", label: "Add" },
-    { href: "/unsorted", icon: "📥", label: unsorted ? `Unsorted (${unsorted})` : "Unsorted" },
+    { href: "/unsorted", icon: "📥", label: "Unsorted", badge: unsorted },
     { href: "/settings", icon: "⚙️", label: "Settings" },
   ];
   return (
@@ -33,9 +34,15 @@ function Nav() {
                 // Tapping Find always starts a fresh search.
                 onClick={t.href === "/" ? resetSearch : undefined}
                 aria-current={pathname === t.href ? "page" : undefined}
+                aria-label={t.badge ? `${t.label}, ${t.badge} items` : t.label}
                 className="flex min-h-16 flex-col items-center justify-center text-xs text-zinc-500 aria-[current=page]:font-bold aria-[current=page]:text-blue-600 dark:aria-[current=page]:text-blue-400"
               >
-                <span aria-hidden className="text-xl">{t.icon}</span>
+                <span aria-hidden className="relative text-xl">
+                  {t.icon}
+                  {!!t.badge && (
+                    <span className="absolute -top-1 left-5 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{t.badge}</span>
+                  )}
+                </span>
                 {t.label}
               </Link>
             </li>
